@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "hal/i2c.h"
 #include "hal/timer.h"
 #include "drivers/led.h"
@@ -211,25 +212,43 @@ int main(void)
     ldr_init();                     
     sei();  
     
-    ds1307_set_time(&(ds1307_time_t){
-        .second = 0,
-        .minute = 45,
-        .hour = 11,
-        .day = 14,
-        .month = 5,
-        .year = 26,  
-        .weekday = 4
-    });
-    
     s_oled_ok = sh1106_init();
     int8_t rtc_rc = ds1307_init_or_seed();
     s_rtc_ok = (rtc_rc >= 0);
+
+#ifdef USER_INJECTED_DATETIME
+    /* Parse the injected string. Expected format: "YY-MM-DD HH:MM:SS W" */
+    unsigned int y, mo, d, h, m, s, w;
+    if (sscanf(USER_INJECTED_DATETIME, "%u-%u-%u %u:%u:%u %u", &y, &mo, &d, &h, &m, &s, &w) == 7) {
+        ds1307_time_t t = {
+            .year    = (uint8_t)y,   /* 0..99 */
+            .month   = (uint8_t)mo,  /* 1..12 */
+            .day     = (uint8_t)d,   /* 1..31 */
+            .hour    = (uint8_t)h,   /* 0..23 */
+            .minute  = (uint8_t)m,   /* 0..59 */
+            .second  = (uint8_t)s,   /* 0..59 */
+            .weekday = (uint8_t)w    /* 1..7  */
+        };
+        ds1307_set_time(&t);
+    }
+#endif
 
     if (s_oled_ok) {
         sh1106_print_line(0, "Heat Sentinel");
         sh1106_print_line(1, "---------------------");
         sh1106_print_line(3, "Initializing...");
     }
+
+    /* --- RGB LED Power-On Self Test (POST) --- */
+    led_set(LED_RED);     _delay_ms(250);
+    led_set(LED_GREEN);   _delay_ms(250);
+    led_set(LED_BLUE);    _delay_ms(250);
+    led_set(LED_YELLOW);  _delay_ms(250);
+    led_set(LED_CYAN);    _delay_ms(250);
+    led_set(LED_MAGENTA); _delay_ms(250);
+    led_set(LED_WHITE);   _delay_ms(250);
+    led_off();            /* Turn off before starting normal operations */
+    /* ----------------------------------------- */
 
     buzzer_tone(2300, 120);         
 

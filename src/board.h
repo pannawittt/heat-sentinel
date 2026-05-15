@@ -38,9 +38,9 @@
 
 /* --- Alert LED: RGB module HW-479 (4 pins: '-', R, G, B; common cathode) ---
  * One GPIO per colour, on PB0..PB2 (kept clear of the ISP pins PB3/PB4/PB5). */
-#define LED_R_PIN        B, 0    /* PB0 */
+#define LED_R_PIN        B, 2    /* PB2 */
 #define LED_G_PIN        B, 1    /* PB1 */
-#define LED_B_PIN        B, 2    /* PB2 */
+#define LED_B_PIN        B, 0   /* PB0 */
 #define LED_RGB_ACTIVE_HIGH  1   /* HW-479 is common-cathode: 1 = drive pin HIGH to light */
 
 /* --- DHT11 temperature/humidity sensor (single-wire GPIO) --- */
@@ -50,7 +50,7 @@
  * be tone-driven by Timer2). MH-FMD-style boards are often active-LOW - if the
  * buzzer is on at rest, set this to 0. */
 #define BUZZER_PIN       D, 3    /* PD3 / OC2B */
-#define BUZZER_ACTIVE_HIGH   1
+#define BUZZER_ACTIVE_HIGH  0   /* If the buzzer is active-LOW, the tone function will drive the pin LOW to sound the alert */
 
 /* --- ESP-01 WiFi: USART0 RXD = PD0, TXD = PD1 (fixed) ---
  * Optional hardware reset line - uncomment and wire it if your board uses one

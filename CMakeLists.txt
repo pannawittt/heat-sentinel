@@ -86,6 +86,15 @@ if(AVRDUDE_BAUD)
 endif()
 list(APPEND _avrdude_args -U "flash:w:${HEX_FILE}:i")
 
+# --- Inject RTC Date/Time if provided via command line ---
+if(SET_RTC_DATETIME)
+    # Pass the string to the C compiler as USER_INJECTED_DATETIME
+    target_compile_definitions(${FW_TARGET} PRIVATE USER_INJECTED_DATETIME="${SET_RTC_DATETIME}")
+    
+    # Force CMake to recompile main.c whenever this string changes
+    set_source_files_properties(src/main.c PROPERTIES COMPILE_DEPENDS "${SET_RTC_DATETIME}")
+endif()
+
 add_custom_target(flash
     COMMAND avrdude ${_avrdude_args}
     VERBATIM
